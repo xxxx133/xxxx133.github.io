@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>天赋自测 - 发现你的潜在优势</title>
+    <!-- 引入外部资源 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- 自定义配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#10b981', // 主色调：青绿色
+                        secondary: '#3b82f6', // 辅助色：蓝色
+                        accent: '#f59e0b', // 强调色：琥珀色
+                        neutral: '#f8fafc', // 中性色
+                        dark: '#1e293b', // 深色
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .card-hover {
+                transition: all 0.3s ease;
+            }
+            .card-hover:hover {
+                transform: translateY(-6px);
+                box-shadow: 0 12px 25px -8px rgba(16, 185, 129, 0.15);
+            }
+            .progress-bar {
+                height: 10px;
+                border-radius: 5px;
+                background-color: #e2e8f0;
+                overflow: hidden;
+            }
+            .progress-fill {
+                height: 100%;
+                background: linear-gradient(90deg, #10b981, #3b82f6);
+                transition: width 0.5s ease-in-out;
+            }
+            .option-btn {
+                transition: all 0.2s ease;
+            }
+            .option-btn.selected {
+                background-color: rgba(16, 185, 129, 0.1);
+                border-color: #10b981;
+                color: #10b981;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-neutral to-white min-h-screen font-sans text-dark">
+    <!-- 页面容器 -->
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        
+        <!-- 开始页面 -->
+        <section id="intro" class="py-10 text-center">
+            <div class="mb-10">
+                <h1 class="text-[clamp(2rem,5vw,3.2rem)] font-bold text-primary text-shadow mb-4">天赋潜能自测</h1>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed">
+                    每个人都有独特的天赋潜能，这个测试将从8个核心维度评估你的天赋倾向，
+                    帮助你发现自己的优势领域，找到最适合自己发展的方向。测试包含32道题目，预计耗时8分钟。
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-12">
+                <div class="bg-white rounded-xl shadow-md p-5 card-hover">
+                    <i class="fa fa-lightbulb-o text-3xl text-primary mb-3"></i>
+                    <h3 class="text-lg font-semibold mb-2">发现天赋</h3>
+                    <p class="text-sm text-gray-600">识别你的核心优势和潜在才能</p>
+                </div>
+                <div class="bg-white rounded-xl shadow-md p-5 card-hover">
+                    <i class="fa fa-bar-chart text-3xl text-secondary mb-3"></i>
+                    <h3 class="text-lg font-semibold mb-2">精准分析</h3>
+                    <p class="text-sm text-gray-600">多维度数据可视化呈现</p>
+                </div>
+                <div class="bg-white rounded-xl shadow-md p-5 card-hover">
+                    <i class="fa fa-compass text-3xl text-accent mb-3"></i>
+                    <h3 class="text-lg font-semibold mb-2">发展指引</h3>
+                    <p class="text-sm text-gray-600">个性化成长和职业建议</p>
+                </div>
+                <div class="bg-white rounded-xl shadow-md p-5 card-hover">
+                    <i class="fa fa-star text-3xl text-primary mb-3"></i>
+                    <h3 class="text-lg font-semibold mb-2">优势发挥</h3>
+                    <p class="text-sm text-gray-600">最大化发挥你的天赋潜能</p>
+                </div>
+            </div>
+            
+            <button id="start-test" class="bg-primary hover:bg-primary/90 text-white font-semibold py-3 px-10 rounded-full shadow-lg transition-all duration-300 text-lg">
+                开始自测 <i class="fa fa-arrow-right ml-2"></i>
+            </button>
+        </section>
+        
+        <!-- 测试页面 -->
+        <section id="test" class="hidden py-8">
+            <!-- 进度条 -->
+            <div class="mb-9">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm text-gray-500 font-medium">测试进度</span>
+                    <span id="progress-text" class="text-sm font-medium text-primary">1/32</span>
+                </div>
+                <div class="progress-bar">
+                    <div id="progress-fill" class="progress-fill" style="width: 3.125%"></div>
+                </div>
+            </div>
+            
+            <!-- 题目区域 -->
+            <div class="bg-white rounded-2xl shadow-md p-8 mb-8">
+                <h2 id="question-number" class="text-sm text-gray-500 mb-3">第1题</h2>
+                <p id="question-text" class="text-xl font-medium mb-7">当遇到复杂的数学问题时，你通常？</p>
+                
+                <!-- 选项区域 -->
+                <div id="options" class="grid grid-cols-1 gap-3">
+                    <button class="option-btn bg-neutral hover:bg-primary/5 text-left p-4 rounded-lg border border-gray-200" data-score="1">
+                        <span class="font-medium">感到头疼，难以解决</span>
+                    </button>
+                    <button class="option-btn bg-neutral hover:bg-primary/5 text-left p-4 rounded-lg border border-gray-200" data-score="2">
+                        <span class="font-medium">需要较长时间思考才能解决</span>
+                    </button>
+                    <button class="option-btn bg-neutral hover:bg-primary/5 text-left p-4 rounded-lg border border-gray-200" data-score="3">
+                        <span class="font-medium">能找到方法解决，过程还算顺利</span>
+                    </button>
+                    <button class="option-btn bg-neutral hover:bg-primary/5 text-left p-4 rounded-lg border border-gray-200" data-score="4">
+                        <span class="font-medium">轻松找到解题思路，快速解决</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 导航按钮 -->
+            <div class="flex justify-between items-center">
+                <button id="prev-btn" class="hidden bg-white border border-gray-300 text-gray-700 font-medium py-2 px-6 rounded-lg hover:bg-gray-50 transition-all">
+                    <i class="fa fa-arrow-left mr-2"></i> 上一题
+                </button>
+                
+                <div class="flex gap-4">
+                    <button id="next-btn" class="bg-primary hover:bg-primary/90 text-white font-medium py-2 px-8 rounded-lg transition-all">
+                        下一题 <i class="fa fa-arrow-right ml-2"></i>
+                    </button>
+                    <button id="submit-btn" class="hidden bg-secondary hover:bg-secondary/90 text-white font-medium py-2 px-8 rounded-lg transition-all">
+                        提交测试 <i class="fa fa-check ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 结果页面 -->
+        <section id="result" class="hidden py-8">
+            <div class="bg-white rounded-2xl shadow-md p-8 mb-8">
+                <!-- 结果标题 -->
+                <div class="text-center mb-9">
+                    <h2 class="text-3xl font-bold text-primary mb-3">你的天赋分析报告</h2>
+                    <p class="text-gray-600 max-w-2xl mx-auto">基于你的答题结果，我们识别出了你的核心天赋优势和发展潜力</p>
+                </div>
+                
+                <!-- 维度得分图表 -->
+                <div class="mb-10">
+                    <h3 class="text-xl font-semibold mb-4 flex items-center">
+                        <i class="fa fa-pie-chart text-primary mr-2"></i> 天赋维度得分
+                    </h3>
+                    <div class="h-80 md:h-96">
+                        <canvas id="talent-chart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- 核心优势 -->
+                <div class="mb-9">
+                    <h3 class="text-xl font-semibold mb-4 flex items-center">
+                        <i class="fa fa-trophy text-accent mr-2"></i> 你的核心天赋优势
+                    </h3>
+                    <div id="core-strengths" class="bg-neutral/70 p-5 rounded-lg text-gray-700">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-white p-4 rounded-lg shadow-sm">
+                                <h4 class="font-semibold text-primary mb-2">逻辑思维天赋</h4>
+                                <p>你具备出色的逻辑分析能力，擅长抽象思考和问题解决，能快速抓住问题的核心。</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-lg shadow-sm">
+                                <h4 class="font-semibold text-primary mb-2">创造力天赋</h4>
+                                <p>你拥有丰富的想象力和创新思维，能从独特的角度看待问题，提出新颖的解决方案。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 维度详细解读 -->
+                <div class="mb-9">
+                    <h3 class="text-xl font-semibold mb-4 flex items-center">
+                        <i class="fa fa-book text-secondary mr-2"></i> 各维度详细解读
+                    </h3>
+                    <div id="dimension-analysis" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <!-- 动态生成维度解读 -->
+                    </div>
+                </div>
+                
+                <!-- 适合发展领域 -->
+                <div class="mb-9">
+                    <h3 class="text-xl font-semibold mb-4 flex items-center">
+                        <i class="fa fa-briefcase text-primary mr-2"></i> 适合的发展领域
+                    </h3>
+                    <div id="suitable-fields" class="bg-neutral/70 p-5 rounded-lg text-gray-700">
+                        <p class="mb-3">基于你的天赋优势，以下领域最能发挥你的潜能：</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-medium">数据分析</span>
+                            <span class="bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-medium">产品设计</span>
+                            <span class="bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-medium">科研创新</span>
+                            <span class="bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-medium">战略规划</span>
+                            <span class="bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-medium">软件开发</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 发展建议 -->
+                <div>
+                    <h3 class="text-xl font-semibold mb-4 flex items-center">
+                        <i class="fa fa-lightbulb-o text-accent mr-2"></i> 天赋发展建议
+                    </h3>
+                    <div id="development-suggestions" class="bg-neutral/70 p-5 rounded-lg text-gray-700">
+                        <ul class="list-disc list-inside space-y-2">
+                            <!-- 动态生成发展建议 -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 重新测试按钮 -->
+            <div class="text-center">
+                <button id="restart-test" class="bg-primary hover:bg-primary/90 text-white font-semibold py-3 px-10 rounded-full shadow-lg transition-all duration-300 text-lg">
+                    <i class="fa fa-refresh mr-2"></i> 重新测试
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // 天赋维度定义
+        const talentDimensions = {
+            logic: {
+                name: "逻辑思维",
+                description: "指分析、推理、抽象思维和问题解决的能力",
+                strengths: ["分析能力强", "推理逻辑清晰", "善于解决复杂问题", "数字敏感度高"],
+                challenges: ["可能过于理性", "缺乏灵活性", "对创意性工作兴趣较低"],
+                fields: ["数据分析", "软件开发", "科研", "金融分析", "工程技术"],
+                suggestions: ["参与逻辑推理类活动提升能力", "学习编程或数据分析技能", "尝试解决实际的复杂问题"]
+            },
+            creativity: {
+                name: "创造力",
+                description: "指想象力、创新思维和产生新颖想法的能力",
+                strengths: ["想象力丰富", "思维独特", "善于创新", "艺术感知力强"],
+                challenges: ["可能缺乏条理性", "难以落地执行", "注意力容易分散"],
+                fields: ["设计", "艺术创作", "市场营销", "产品创新", "内容创作"],
+                suggestions: ["多接触不同领域的知识", "参与创意类工作坊", "练习头脑风暴和思维导图"]
+            },
+            language: {
+                name: "语言表达",
+                description: "指口头和书面表达、沟通和语言理解的能力",
+                strengths: ["表达清晰", "沟通能力强", "文字功底好", "说服力强"],
+                challenges: ["可能过于健谈", "容易词不达意", "在非语言领域表现一般"],
+                fields: ["教育", "媒体", "公关", "销售", "写作", "翻译"],
+                suggestions: ["多阅读提升词汇量", "练习公众演讲", "参与辩论或写作活动"]
+            },
+            spatial: {
+                name: "空间感知",
+                description: "指空间想象、方向感和视觉构造的能力",
+                strengths: ["空间想象力强", "方向感好", "视觉感知敏锐", "动手能力强"],
+                challenges: ["抽象思维较弱", "细节关注不足", "语言表达一般"],
+                fields: ["建筑设计", "室内设计", "工业设计", "导航测绘", "游戏开发"],
+                suggestions: ["玩空间类益智游戏", "学习绘画或建模", "尝试手工制作"]
+            },
+            interpersonal: {
+                name: "人际沟通",
+                description: "指理解他人、社交互动和团队协作的能力",
+                strengths: ["同理心强", "善于倾听", "团队合作好", "社交能力强"],
+                challenges: ["容易受他人影响", "难以独立工作", "冲突处理能力弱"],
+                fields: ["人力资源", "心理咨询", "管理", "客服", "社会工作"],
+                suggestions: ["学习沟通技巧", "参与团队项目", "提升冲突解决能力"]
+            },
+            emotional: {
+                name: "情绪感知",
+                description: "指自我认知、情绪管理和情感洞察的能力",
+                strengths: ["自我认知清晰", "情绪管理好", "情感细腻", "直觉敏锐"],
+                challenges: ["容易情绪化", "决策不够理性", "抗压能力较弱"],
+                fields: ["心理咨询", "教育", "艺术治疗", "用户研究", "人力资源"],
+                suggestions: ["学习情绪管理技巧", "练习正念冥想", "提升自我反思能力"]
+            },
+            manual: {
+                name: "动手能力",
+                description: "指精细操作、手工制作和实践执行的能力",
+                strengths: ["动手操作精准", "实践能力强", "耐心细致", "执行力好"],
+                challenges: ["理论思考较弱", "创新能力不足", "抽象思维一般"],
+                fields: ["手工艺", "机械维修", "外科医生", "厨师", "实验操作"],
+                suggestions: ["练习手工制作", "参与DIY项目", "提升精细操作技能"]
+            },
+            learning: {
+                name: "学习能力",
+                description: "指知识吸收、快速学习和记忆的能力",
+                strengths: ["学习速度快", "记忆力好", "适应能力强", "好奇心强"],
+                challenges: ["容易浅尝辄止", "缺乏深度钻研", "专注度不足"],
+                fields: ["科研", "教育", "咨询", "培训", "知识管理"],
+                suggestions: ["制定系统学习计划", "练习记忆技巧", "培养深度思考习惯"]
+            }
+        };
+
+        // 测试题目数据 (32题，8个维度各4题)
+        const questions = [
+            // 逻辑思维
+            { id: 1, dimension: "logic", text: "当遇到复杂的数学问题时，你通常？" },
+            { id: 2, dimension: "logic", text: "你能快速找出别人论证中的逻辑漏洞吗？" },
+            { id: 3, dimension: "logic", text: "面对多步骤的任务，你能清晰规划执行顺序吗？" },
+            { id: 4, dimension: "logic", text: "你擅长通过分析数据得出结论吗？" },
+            
+            // 创造力
+            { id: 5, dimension: "creativity", text: "你经常有新颖独特的想法吗？" },
+            { id: 6, dimension: "creativity", text: "你能从不同角度思考同一个问题吗？" },
+            { id: 7, dimension: "creativity", text: "你喜欢尝试新的创作形式（如绘画、写作）吗？" },
+            { id: 8, dimension: "creativity", text: "面对常规问题，你会寻找创新解决方案吗？" },
+            
+            // 语言表达
+            { id: 9, dimension: "language", text: "你能清晰准确地表达自己的想法吗？" },
+            { id: 10, dimension: "language", text: "你擅长用语言说服他人接受你的观点吗？" },
+            { id: 11, dimension: "language", text: "你喜欢写作或文字创作吗？" },
+            { id: 12, dimension: "language", text: "你能快速理解复杂的书面材料吗？" },
+            
+            // 空间感知
+            { id: 13, dimension: "spatial", text: "你能轻松想象物体的三维结构吗？" },
+            { id: 14, dimension: "spatial", text: "你的方向感和位置记忆能力如何？" },
+            { id: 15, dimension: "spatial", text: "你擅长组装家具或搭建模型吗？" },
+            { id: 16, dimension: "spatial", text: "你能快速识别视觉图案和规律吗？" },
+            
+            // 人际沟通
+            { id: 17, dimension: "interpersonal", text: "你能轻松理解他人的情绪和需求吗？" },
+            { id: 18, dimension: "interpersonal", text: "你擅长在团队中协调不同意见吗？" },
+            { id: 19, dimension: "interpersonal", text: "你容易与陌生人建立联系吗？" },
+            { id: 20, dimension: "interpersonal", text: "你能有效解决人际冲突吗？" },
+            
+            // 情绪感知
+            { id: 21, dimension: "emotional", text: "你能清晰感知自己的情绪变化吗？" },
+            { id: 22, dimension: "emotional", text: "你能快速识别他人的情绪状态吗？" },
+            { id: 23, dimension: "emotional", text: "你擅长调节自己的负面情绪吗？" },
+            { id: 24, dimension: "emotional", text: "你的直觉通常能准确判断他人的意图吗？" },
+            
+            // 动手能力
+            { id: 25, dimension: "manual", text: "你擅长精细的手工操作（如编织、雕刻）吗？" },
+            { id: 26, dimension: "manual", text: "你能快速学会使用新的工具或设备吗？" },
+            { id: 27, dimension: "manual", text: "你喜欢DIY或手工制作吗？" },
+            { id: 28, dimension: "manual", text: "你的动作协调性和精准度如何？" },
+            
+            // 学习能力
+            { id: 29, dimension: "learning", text: "你能快速掌握新的知识和技能吗？" },
+            { id: 30, dimension: "learning", text: "你的记忆力和信息处理能力如何？" },
+            { id: 31, dimension: "learning", text: "你对新事物有强烈的好奇心吗？" },
+            { id: 32, dimension: "learning", text: "你能快速适应新的学习环境和方法吗？" }
+        ];
+
+        // 选项文本 (对应1-4分)
+        const optionTexts = [
+            { score: 1, text: "完全不符合" },
+            { score: 2, text: "不太符合" },
+            { score: 3, text: "比较符合" },
+            { score: 4, text: "非常符合" }
+        ];
+
+        // 全局变量
+        let currentQuestion = 0;
+        let scores = {
+            logic: 0,
+            creativity: 0,
+            language: 0,
+            spatial: 0,
+            interpersonal: 0,
+            emotional: 0,
+            manual: 0,
+            learning: 0
+        };
+        let selectedAnswers = Array(questions.length).fill(null);
+        let topTalents = [];
+
+        // DOM元素
+        const introSection = document.getElementById('intro');
+        const testSection = document.getElementById('test');
+        const resultSection = document.getElementById('result');
+        const startBtn = document.getElementById('start-test');
+        const restartBtn = document.getElementById('restart-test');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const progressFill = document.getElementById('progress-fill');
+        const progressText = document.getElementById('progress-text');
+        const questionNumber = document.getElementById('question-number');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options');
+        const coreStrengthsEl = document.getElementById('core-strengths');
+        const dimensionAnalysisEl = document.getElementById('dimension-analysis');
+        const suitableFieldsEl = document.getElementById('suitable-fields');
+        const developmentSuggestionsEl = document.getElementById('development-suggestions');
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', init);
+
+        function init() {
+            // 绑定事件
+            startBtn.addEventListener('click', startTest);
+            restartBtn.addEventListener('click', restartTest);
+            prevBtn.addEventListener('click', showPrevQuestion);
+            nextBtn.addEventListener('click', showNextQuestion);
+            submitBtn.addEventListener('click', calculateResult);
+        }
+
+        // 开始测试
+        function startTest() {
+            introSection.classList.add('hidden');
+            testSection.classList.remove('hidden');
+            showQuestion(currentQuestion);
+        }
+
+        // 重新测试
+        function restartTest() {
+            // 重置变量
+            currentQuestion = 0;
+            scores = {
+                logic: 0,
+                creativity: 0,
+                language: 0,
+                spatial: 0,
+                interpersonal: 0,
+                emotional: 0,
+                manual: 0,
+                learning: 0
+            };
+            selectedAnswers = Array(questions.length).fill(null);
+            topTalents = [];
+            
+            // 重置UI
+            resultSection.classList.add('hidden');
+            introSection.classList.remove('hidden');
+            progressFill.style.width = '3.125%';
+            progressText.textContent = '1/32';
+        }
+
+        // 显示题目
+        function showQuestion(index) {
+            const question = questions[index];
+            
+            // 更新题目信息
+            questionNumber.textContent = `第${question.id}题`;
+            questionText.textContent = question.text;
+            
+            // 更新选项
+            optionsContainer.innerHTML = '';
+            optionTexts.forEach((option, optIndex) => {
+                const btn = document.createElement('button');
+                const isSelected = selectedAnswers[index] === optIndex;
+                btn.className = `option-btn ${isSelected ? 'selected' : 'bg-neutral hover:bg-primary/5'} text-left p-4 rounded-lg border border-gray-200`;
+                btn.innerHTML = `<span class="font-medium">${option.text}</span>`;
+                btn.dataset.score = option.score;
+                
+                btn.addEventListener('click', () => {
+                    // 移除所有选中状态
+                    document.querySelectorAll('.option-btn').forEach(b => {
+                        b.classList.remove('selected');
+                        b.classList.add('bg-neutral', 'hover:bg-primary/5');
+                    });
+                    
+                    // 设置当前选中
+                    btn.classList.add('selected');
+                    btn.classList.remove('bg-neutral', 'hover:bg-primary/5');
+                    
+                    // 记录答案
+                    selectedAnswers[index] = optIndex;
+                });
+                
+                optionsContainer.appendChild(btn);
+            });
+            
+            // 更新导航按钮
+            prevBtn.classList.toggle('hidden', index === 0);
+            
+            if (index === questions.length - 1) {
+                nextBtn.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+            } else {
+                nextBtn.classList.remove('hidden');
+                submitBtn.classList.add('hidden');
+            }
+            
+            // 更新进度
+            const progress = ((index + 1) / questions.length) * 100;
+            progressFill.style.width = `${progress}%`;
+            progressText.textContent = `${index + 1}/${questions.length}`;
+        }
+
+        // 上一题
+        function showPrevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion(currentQuestion);
+            }
+        }
+
+        // 下一题
+        function showNextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                showQuestion(currentQuestion);
+            }
+        }
+
+        // 计算结果
+        function calculateResult() {
+            // 检查是否所有题目都已作答
+            if (selectedAnswers.some(answer => answer === null)) {
+                alert('请回答所有问题后再提交测试！');
+                const unansweredIndex = selectedAnswers.findIndex(answer => answer === null);
+                currentQuestion = unansweredIndex;
+                showQuestion(currentQuestion);
+                return;
+            }
+            
+            // 计算各维度得分
+            scores = {
+                logic: 0,
+                creativity: 0,
+                language: 0,
+                spatial: 0,
+                interpersonal: 0,
+                emotional: 0,
+                manual: 0,
+                learning: 0
+            };
+            
+            questions.forEach((question, index) => {
+                const selectedOptionIndex = selectedAnswers[index];
+                const score = optionTexts[selectedOptionIndex].score;
+                scores[question.dimension] += score;
+            });
+            
+            // 找出前3项优势天赋
+            const talentScores = Object.entries(scores).map(([key, value]) => ({
+                dimension: key,
+                score: value,
+                maxScore: 16, // 每个维度4题，每题最高4分
+                percentage: (value / 16) * 100
+            }));
+            
+            // 排序找出优势
+            topTalents = talentScores.sort((a, b) => b.score - a.score).slice(0, 3);
+            
+            // 显示结果
+            showResult();
+        }
+
+        // 显示结果
+        function showResult() {
+            // 绘制雷达图
+            drawRadarChart();
+            
+            // 更新核心优势
+            updateCoreStrengths();
+            
+            // 更新维度分析
+            updateDimensionAnalysis();
+            
+            // 更新适合领域
+            updateSuitableFields();
+            
+            // 更新发展建议
+            updateDevelopmentSuggestions();
+            
+            // 切换到结果页面
+            testSection.classList.add('hidden');
+            resultSection.classList.remove('hidden');
+        }
+
+        // 绘制雷达图
+        function drawRadarChart() {
+            const ctx = document.getElementById('talent-chart').getContext('2d');
+            
+            // 准备数据
+            const labels = Object.keys(talentDimensions).map(key => talentDimensions[key].name);
+            const data = Object.keys(talentDimensions).map(key => scores[key]);
+            
+            // 销毁已有图表
+            if (window.talentChart) {
+                window.talentChart.destroy();
+            }
+            
+            // 创建新图表
+            window.talentChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '你的得分 (满分16)',
+                        data: data,
+                        backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                        borderColor: 'rgba(16, 185, 129, 1)',
+                        pointBackgroundColor: 'rgba(16, 185, 129, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(16, 185, 129, 1)',
+                        borderWidth: 2,
+                        pointRadius: 4
+                    }, {
+                        label: '平均水平 (8分)',
+                        data: Array(8).fill(8),
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        borderColor: 'rgba(59, 130, 246, 0.5)',
+                        borderWidth: 1,
+                        pointRadius: 0,
+                        borderDash: [5, 5]
+                    }]
+                },
+                options: {
+                    scales: {
+                        r: {
+                            angleLines: {
+                                display: true,
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 16,
+                            ticks: {
+                                stepSize: 4,
+                                backdropColor: 'transparent'
+                            },
+                            pointLabels: {
+                                font: {
+                                    size: 12,
+                                    weight: '500'
+                                },
+                                color: '#1e293b'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 20
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const dimensionKey = Object.keys(talentDimensions)[context.dataIndex];
+                                    const dimension = talentDimensions[dimensionKey];
+                                    return `${dimension.name}: ${context.raw}/16分`;
+                                }
+                            }
+                        }
+                    },
+                    elements: {
+                        line: {
+                            tension: 0.2
+                        }
+                    }
+                }
+            });
+        }
+
+        // 更新核心优势
+        function updateCoreStrengths() {
+            coreStrengthsEl.innerHTML = '';
+            
+            const strengthsHTML = topTalents.map(talent => {
+                const dimension = talentDimensions[talent.dimension];
+                const level = getTalentLevel(talent.score);
+                
+                return `
+                    <div class="bg-white p-4 rounded-lg shadow-sm mb-3">
+                        <h4 class="font-semibold text-primary mb-2">${dimension.name}天赋 (${level})</h4>
+                        <p>你的${dimension.name}能力得分${talent.score}分（满分16分），${getTalentDescription(talent.score, dimension)}。</p>
+                    </div>
+                `;
+            }).join('');
+            
+            coreStrengthsEl.innerHTML = strengthsHTML;
+        }
+
+        // 更新维度分析
+        function updateDimensionAnalysis() {
+            dimensionAnalysisEl.innerHTML = '';
+            
+            const analysisHTML = Object.entries(scores).map(([key, score]) => {
+                const dimension = talentDimensions[key];
+                const percentage = (score / 16) * 100;
+                const level = getTalentLevel(score);
+                
+                return `
+                    <div class="bg-white p-4 rounded-lg shadow-sm">
+                        <div class="flex justify-between items-center mb-2">
+                            <h4 class="font-semibold">${dimension.name}</h4>
+                            <span class="text-sm text-primary">${score}/16分</span>
+                        </div>
+                        <div class="progress-bar mb-3">
+                            <div class="progress-fill" style="width: ${percentage}%"></div>
+                        </div>
+                        <p class="text-sm text-gray-600 mb-2">${dimension.description}</p>
+                        <div class="mb-2">
+                            <span class="text-xs font-medium text-gray-500">优势：</span>
+                            <span class="text-xs text-gray-700">${dimension.strengths.join('、')}</span>
+                        </div>
+                        <div>
+                            <span class="text-xs font-medium text-gray-500">挑战：</span>
+                            <span class="text-xs text-gray-700">${dimension.challenges.join('、')}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            dimensionAnalysisEl.innerHTML = analysisHTML;
+        }
+
+        // 更新适合领域
+        function updateSuitableFields() {
+            // 收集所有优势天赋的适合领域
+            const allFields = new Set();
+            
+            topTalents.forEach(talent => {
+                const dimension = talentDimensions[talent.dimension];
+                dimension.fields.forEach(field => allFields.add(field));
+            });
+            
+            // 生成领域标签
+            const fieldsHTML = Array.from(allFields).map(field => `
+                <span class="bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-medium">${field}</span>
+            `).join('');
+            
+            suitableFieldsEl.innerHTML = `
+                <p class="mb-3">基于你的天赋优势，以下领域最能发挥你的潜能：</p>
+                <div class="flex flex-wrap gap-2">
+                    ${fieldsHTML}
+                </div>
+            `;
+        }
+
+        // 更新发展建议
+        function updateDevelopmentSuggestions() {
+            // 收集优势天赋的发展建议
+            const allSuggestions = [];
+            
+            topTalents.forEach(talent => {
+                const dimension = talentDimensions[talent.dimension];
+                dimension.suggestions.forEach(suggestion => {
+                    allSuggestions.push(`<li>${suggestion}</li>`);
+                });
+            });
+            
+            // 添加通用建议
+            allSuggestions.push('<li>将你的优势天赋结合起来，创造独特的个人竞争力</li>');
+            allSuggestions.push('<li>在优势领域持续深耕，同时适当提升弱势维度能力</li>');
+            allSuggestions.push('<li>寻找能发挥你核心天赋的工作和学习机会</li>');
+            
+            developmentSuggestionsEl.innerHTML = `
+                <ul class="list-disc list-inside space-y-2">
+                    ${allSuggestions.join('')}
+                </ul>
+            `;
+        }
+
+        // 获取天赋水平描述
+        function getTalentLevel(score) {
+            if (score >= 13) return "卓越";
+            if (score >= 10) return "优秀";
+            if (score >= 7) return "中等";
+            return "待提升";
+        }
+
+        // 获取天赋描述
+        function getTalentDescription(score, dimension) {
+            if (score >= 13) return `在${dimension.name}方面展现出卓越的天赋，远超平均水平，这是你的核心竞争优势`;
+            if (score >= 10) return `在${dimension.name}方面具备优秀的能力，高于平均水平，是你的重要优势`;
+            if (score >= 7) return `在${dimension.name}方面具备中等水平，有一定的基础和发展潜力`;
+            return `在${dimension.name}方面有待提升，可以通过针对性训练增强这方面的能力`;
+        }
+    </script>
+</body>
+</html>
